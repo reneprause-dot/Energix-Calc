@@ -2,7 +2,7 @@
 
 PWA für Eigenheimbesitzer: Strom-, Gas-, Wasser- und Fixkosten erfassen, Abschläge berechnen, Verbrauch auswerten und Investitionen (Wärmepumpe, PV) durchrechnen.
 
-**Version:** 2.18.0 (Build 39) – wird in der App unter „Mehr“ angezeigt.
+**Version:** 2.19.0 (Build 40) – wird in der App unter „Mehr“ angezeigt.
 
 ## Dateien
 
@@ -81,3 +81,6 @@ Beide Dateien müssen bei jedem Update gemeinsam hochgeladen werden.
 
 ### v2.18.0 (Build 39)
 - Neues Profilfeld „Abschläge pro Jahr“ (Vattenfall: 11, sonst 12). Differenz zum Soll, Prognose Abrechnung, Abschlag-Empfehlung und Verlauf je Zählerstand rechnen damit. Bestehende Strom-/Gas-Profile mit Anbieter „Vattenfall“ werden automatisch auf 11 gesetzt.
+
+### v2.19.0 (Build 40)
+- Neue Karte „Abrechnung erfassen“ (Tab Verlauf → Auswertung): Zeitraum, Verbrauch, Verbrauchspreis, Grundpreis, Bonus, Gesamtbetrag, gezahlte Abschläge, Ergebnis (Nachzahlung/Guthaben), neuer Abschlag, geschätzter Jahresverbrauch. Vergleich mit der App-Prognose, Ergebnis wird als „Jahresabrechnung“ in den Verlauf gespiegelt, optional Übernahme ins Profil. Mit Rückgängig und Löschen.

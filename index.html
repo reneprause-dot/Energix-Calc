@@ -37,10 +37,10 @@ details summary{cursor:pointer;font-weight:600}
 <script>
 const _D=Date;let TOFF=0,TS={ok:0};
 Date=class extends _D{constructor(...a){if(a.length)super(...a);else super(_D.now()+TOFF)}static now(){return _D.now()+TOFF}};
-const VER='2.18.0',BUILD=39,GM='gemini-2.5-flash',IC={strom:'⚡',gas:'🔥',wasser:'💧',internet:'🌐',pv:'☀️'},TN={strom:'Strom',gas:'Gas',wasser:'Wasser',internet:'Fixkosten',pv:'Einspeisung'},CL={strom:'s',gas:'g',wasser:'w',internet:'i',pv:'p'},RU={strom:'kWh',gas:'m³',wasser:'m³',pv:'kWh'},K='energix.v1',$=id=>document.getElementById(id);
+const VER='2.19.0',BUILD=40,GM='gemini-2.5-flash',IC={strom:'⚡',gas:'🔥',wasser:'💧',internet:'🌐',pv:'☀️'},TN={strom:'Strom',gas:'Gas',wasser:'Wasser',internet:'Fixkosten',pv:'Einspeisung'},CL={strom:'s',gas:'g',wasser:'w',internet:'i',pv:'p'},RU={strom:'kWh',gas:'m³',wasser:'m³',pv:'kWh'},K='energix.v1',$=id=>document.getElementById(id);
 let S={p:[],m:[],h:[],dc:[],z:100},V='home',CM=null;
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
-function norm(){if(!Array.isArray(S.o)||!S.o.length)S.o=[{id:'o1',n:'Eigenheim'}];if(!S.ao||(S.ao!='all'&&!S.o.find(o=>o.id==S.ao)))S.ao=S.o[0].id;S.p.forEach(x=>{if(!x.o)x.o=S.o[0].id;if(x.na===undefined&&['strom','gas'].includes(x.t))x.na=/vattenfall/i.test(x.an||'')?11:12});S.m.forEach(x=>{if(!x.o)x.o=S.o[0].id});S.vb=S.vb||[];S.vb.forEach(x=>{if(!x.o)x.o=S.o[0].id})}
+function norm(){if(!Array.isArray(S.o)||!S.o.length)S.o=[{id:'o1',n:'Eigenheim'}];if(!S.ao||(S.ao!='all'&&!S.o.find(o=>o.id==S.ao)))S.ao=S.o[0].id;S.p.forEach(x=>{if(!x.o)x.o=S.o[0].id;if(x.na===undefined&&['strom','gas'].includes(x.t))x.na=/vattenfall/i.test(x.an||'')?11:12});S.m.forEach(x=>{if(!x.o)x.o=S.o[0].id});S.vb=S.vb||[];S.rb=S.rb||[];S.vb.forEach(x=>{if(!x.o)x.o=S.o[0].id})}
 const curO=()=>S.ao=='all'?S.o[0].id:S.ao,inO=x=>S.ao=='all'||x.o==S.ao;
 function view(fn){const P=S.p,M=S.m,H=S.h;S.p=P.filter(inO);S.m=M.filter(inO);S.h=H.filter(h=>S.p.some(p=>p.id==h.pid));try{return fn()}finally{S.p=P;S.m=M;S.h=H}}
 const save=()=>{try{syncMirrors()}catch(e){}try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('Speichern nicht möglich')}};
@@ -286,7 +286,7 @@ function aus(){if(!S.p.length)return'<div class="c">Noch keine Profile.</div>';
  const ks=Object.keys(G).sort((a,b)=>G[b].m-G[a].m),T=ks.reduce((q,k)=>q+Math.max(0,G[k].m),0)||1;
  const e1=`<div class="c"><b>Auswertung 1 – Kosten je Zahler</b>${ks.map(k=>`<div style="margin-top:.7rem"><div class="row"><span>👤 ${esc(k)}</span><b>${f(G[k].m)} €/Monat</b></div><div class="mu">${f(G[k].m*12)} €/Jahr · ${f(G[k].m/T*100,0)} %</div><div style="height:.5rem;border-radius:.3rem;background:var(--bd)"><div style="height:100%;width:${Math.max(0,G[k].m/T*100)}%;border-radius:.3rem;background:var(--st)"></div></div></div>`).join('')}<div class="row" style="margin-top:.8rem"><span>Gesamt</span><b>${f(tot)} €/Monat</b></div></div>`;
  const e2=`<div class="c"><b>Auswertung 2 – Aufschlüsselung je Zahler</b>${ks.map(k=>`<div style="margin-top:.8rem"><b>👤 ${esc(k)}</b>${G[k].l.map(x=>`<div class="row"><span>${pic(x.p)} ${esc(x.p.n)}${x.pc<100?' ('+f(x.pc,0)+' %)':''}</span><span>${f(x.m)} €/Monat · ${f(x.m*12,0)} €/Jahr</span></div>`).join('')}</div>`).join('')}<div class="mu" style="margin-top:.6rem">Basis: aktuelle Abschläge (ohne Abschlag: berechneter Monatsanteil) der Profile</div></div>`;
- return e0+e00+fcUI()+bench()+co2card(mo)+rgUI()+zkUI()+prUI()+e1+e2+repUI()}
+ return e0+e00+fcUI()+bench()+co2card(mo)+rbUI()+rgUI()+zkUI()+prUI()+e1+e2+repUI()}
 function add(b,m){const d=new Date(b),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d}
 function nd(p){if(!p.zd)return null;const iv=+p.ri||0,b=new Date(p.zd+'T00:00:00'),t=new Date();t.setHours(0,0,0,0);let d=b,k=0;
  if(!iv)return d<t?null:d;while(d<t&&k<1200)d=add(b,++k*iv);return d}
@@ -852,6 +852,46 @@ function lnkHint(p,c){if(!/^manuell/.test(c.src)||!['strom','gas','wasser','pv']
  if(!m){const C=S.m.filter(x=>x.t==p.t&&inO(x));return C.length?`<div class="mu" style="color:var(--bad)">⚠️ Kein Zähler mit diesem Profil verknüpft – deine Zählerstände fließen nicht in die Rechnung ein.</div>${C.map(x=>`<button class="g" onclick="linkM('${p.id}','${x.id}')">Zähler „${esc(x.n||x.nr||'ohne Namen')}“ verknüpfen</button>`).join('')}`:`<div class="mu" style="color:var(--bad)">⚠️ Es gibt noch keinen Zähler für dieses Profil – lege im Tab „Zähler“ einen an.</div>`}
  const r=rd(m);if(r.length<2)return`<div class="mu" style="color:var(--bad)">ℹ️ Zähler „${esc(m.n||m.nr||'')}“ hat ${p.vb?'seit Vertragsbeginn':'erst'} ${r.length} Stand. Ab dem zweiten Stand mit anderem Datum wird die Prognose neu berechnet.</div>`;
  return`<div class="mu" style="color:var(--bad)">ℹ️ Die Zählerstände des Zählers „${esc(m.n||m.nr||'')}“ liegen am selben Tag. Für die Hochrechnung braucht es mindestens einen Tag Abstand.</div>`}
+
+function pnv(id){const e=$(id);const v=parseFloat(String(e&&e.value||'').replace(',','.'));return isNaN(v)?null:v}
+function rbDefs(p){const y=new Date().getFullYear(),a=p&&p.vb&&/^\d{4}-\d{2}-\d{2}$/.test(p.vb)?p.vb:(y-1)+'-12-20',d=new Date(a+'T00:00:00');d.setFullYear(d.getFullYear()+1);d.setDate(d.getDate()-1);return{a,b:iso(d),vp:p?apAt(p,today()):'',gp:p?(+p.gp||0):''}}
+function rbDef(){const p=S.p.find(x=>x.id==$('rbp').value);if(!p)return;const d=rbDefs(p);$('rba').value=d.a;$('rbb').value=d.b;$('rbvp').value=String(d.vp).replace('.',',');$('rbgp').value=String(d.gp).replace('.',',');$('rbz').textContent=p.t=='wasser'?'m³':'kWh';$('rbvl').textContent=p.t=='wasser'?'Preis (€/m³)':'Verbrauchspreis (ct/kWh, brutto)'}
+function rbSave(){const p=S.p.find(x=>x.id==$('rbp').value),o=$('rbres');if(!p)return;const a=$('rba').value,b=$('rbb').value,V=pnv('rbv'),vp=pnv('rbvp'),gp=pnv('rbgp'),bo=pnv('rbbo')||0,K=pnv('rbk');let R=pnv('rbr'),Z=pnv('rbzg');
+ if(!a||!b||b<=a||V===null||V<=0||K===null){o.innerHTML='<div class="mu up">Bitte Zeitraum, Verbrauch und Gesamtbetrag ausfüllen.</div>';return}
+ const pays=S.h.filter(x=>x.t=='pay'&&x.pid==p.id&&x.d>=a&&x.d<=b);if(Z===null&&pays.length)Z=pays.reduce((q,x)=>q+x.v,0);
+ if(R===null&&Z!==null)R=Math.abs(K-Z);const sg=$('rbs').value=='g'?-1:1;
+ let res=R===null?null:sg*Math.abs(R);if($('rbr').value===''&&Z!==null)res=K-Z;
+ const c=calc(p),B=bal(p,c),fcRes=B?B.b:(c.diff!==null?c.diff*naOf(p):null);
+ snap('Abrechnung gespeichert');S.rb=S.rb||[];const id=uid();
+ S.rb.push({id,pid:p.id,a,b,kwh:V,vp,gp,bo,cost:K,paid:Z,res,fcCost:c.cost,fcKwh:c.kwh,fcRes});
+ if(res!==null)S.h.push({id:uid(),t:'rg',pid:p.id,d:b,v:Math.round(res*100)/100,n:'Abrechnung '+a+' bis '+b,rb:id});
+ if($('rbx').checked){const nv=pnv('rbnp');if(vp!==null&&Math.abs(vp-apAt(p,today()))>1e-9)S.h.push({id:uid(),t:'pr',pid:p.id,d:today(),v:vp,n:'aus Abrechnung'});
+  if(gp!==null&&Math.abs(gp-(+p.gp||0))>1e-9)upd('p',p.id,'gp',gp,1);const e=pnv('rbe');if(e!==null&&e>0)upd('p',p.id,'est',e,1);const ab=pnv('rbc');if(ab!==null&&ab>0&&ab!==curAb(p))upd('p',p.id,'cur',ab,1)}
+ save();render()}
+function rbDel(id){if(!confirm('Abrechnung löschen?'))return;snap('Abrechnung gelöscht');S.rb=(S.rb||[]).filter(x=>x.id!=id);S.h=S.h.filter(x=>x.rb!=id);save();render()}
+function rbCard(r){const p=S.p.find(x=>x.id==r.pid);if(!p)return'';const W=p.t=='wasser',u=W?'m³':'kWh',days=(new Date(r.b)-new Date(r.a))/864e5+1,exp=((W?r.kwh*(r.vp||0):r.kwh*(r.vp||0)/100)+(r.gp||0)*12*days/365-(r.bo||0)),D=x=>new Date(x+'T00:00:00').toLocaleDateString('de-DE'),row=(a,b,c)=>`<div class="row"><span>${a}</span><b${c?` class="${c}"`:''}>${b}</b></div>`,dv=(x,y)=>y>0?(x>y?'+':'')+f(x-y)+' €':'';
+ let h=`<details style="margin-top:.5rem"><summary>${pic(p)} ${esc(p.n)} · ${D(r.a)} – ${D(r.b)}${r.res!==null?` · <span class="${r.res>0?'up':'dn'}">${r.res>0?'Nachzahlung':'Guthaben'} ${f(Math.abs(r.res))} €</span>`:''}</summary>`;
+ h+=row('Verbrauch laut Rechnung',f(r.kwh,0)+' '+u)+(r.fcKwh>0?row('Prognose der App (Verbrauch/Jahr)',f(r.fcKwh,0)+' '+u+' ('+(r.kwh>r.fcKwh?'+':'')+f((r.kwh-r.fcKwh)/r.fcKwh*100,1)+' %)'):'')
+ +(r.vp!==null?row(W?'Preis':'Verbrauchspreis',f(r.vp,W?2:3)+(W?' €/m³':' ct/kWh')):'')+(r.gp!==null?row('Grundpreis',f(r.gp)+' €/Monat'):'')+(r.bo?row('Bonus/Gutschrift',f(r.bo)+' €'):'')
+ +row('Gesamtbetrag laut Rechnung',f(r.cost)+' €')+row('Rechnerisch aus Preisen',f(exp)+' €',Math.abs(exp-r.cost)>Math.max(5,r.cost*.03)?'up':'dn')
+ +(r.fcCost>0?row('Prognose der App (Jahreskosten)',f(r.fcCost)+' € ('+dv(r.cost,r.fcCost)+')'):'')+(r.paid!==null?row('Gezahlte Abschläge',f(r.paid)+' €'):'')
+ +(r.fcRes!==null&&r.fcRes!==undefined&&r.res!==null?row('Prognose der App (Ergebnis)',(r.fcRes>0?'Nachzahlung ':'Guthaben ')+f(Math.abs(r.fcRes))+' € (Abweichung '+f(r.res-r.fcRes)+' €)'):'')
+ +`<button class="x" onclick="rbDel('${r.id}')">Abrechnung löschen</button></details>`;return h}
+function rbUI(){const ps=S.p.filter(p=>['strom','gas','wasser'].includes(p.t)&&inO(p));if(!ps.length)return'';const p0=ps[0],d=rbDefs(p0),L=(S.rb||[]).filter(r=>{const p=S.p.find(x=>x.id==r.pid);return p&&inO(p)}).sort((a,b)=>b.b.localeCompare(a.b));
+ return`<div class="c"><b>📄 Abrechnung erfassen</b><div class="mu">Trage die Werte deiner Jahresabrechnung ein. Die App speichert sie, vergleicht sie mit ihrer Prognose und übernimmt auf Wunsch Preise, Jahresverbrauch und Abschlag ins Profil.</div>
+ <label>Profil</label><select id="rbp" onchange="rbDef()">${ps.map(p=>`<option value="${p.id}">${pic(p)} ${esc(p.n)}</option>`).join('')}</select>
+ <label>Abrechnungszeitraum von</label><input type="date" id="rba" value="${d.a}"><label>bis</label><input type="date" id="rbb" value="${d.b}">
+ <label>Verbrauch laut Rechnung (<span id="rbz">${p0.t=='wasser'?'m³':'kWh'}</span>)</label><input id="rbv" inputmode="decimal">
+ <label id="rbvl">${p0.t=='wasser'?'Preis (€/m³)':'Verbrauchspreis (ct/kWh, brutto)'}</label><input id="rbvp" inputmode="decimal" value="${String(d.vp).replace('.',',')}">
+ <label>Grundpreis (€/Monat, brutto)</label><input id="rbgp" inputmode="decimal" value="${String(d.gp).replace('.',',')}">
+ <label>Bonus / Gutschrift in der Rechnung (€, optional)</label><input id="rbbo" inputmode="decimal">
+ <label>Gesamtbetrag laut Rechnung (€, vor Abzug der Abschläge)</label><input id="rbk" inputmode="decimal">
+ <label>Gezahlte Abschläge (€, leer = aus deinen Zahlungen)</label><input id="rbzg" inputmode="decimal">
+ <label>Ergebnis</label><div style="display:flex;gap:.4rem"><select id="rbs" style="flex:1"><option value="n">Nachzahlung</option><option value="g">Guthaben</option></select><input id="rbr" inputmode="decimal" placeholder="Betrag (€), leer = berechnen" style="flex:2"></div>
+ <label>Neuer Abschlag laut Rechnung (€/Monat, optional)</label><input id="rbc" inputmode="decimal">
+ <label>Geschätzter Jahresverbrauch laut Rechnung (optional)</label><input id="rbe" inputmode="decimal">
+ <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="rbx" checked style="width:auto">Preise, Grundpreis, Jahresverbrauch und Abschlag ins Profil übernehmen</label>
+ <button onclick="rbSave()">Abrechnung speichern</button><div id="rbres"></div>${L.map(rbCard).join('')}</div>`}
 let LOCKED=false,LKF=0,LKT=0,HID=0;
 function lkGet(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
 function secUI(){const l=lkGet();return`<div class="c"><b>🔒 App-Sperre</b><div class="mu">${l?'PIN aktiv'+(l.bio?' · Face ID/Touch ID aktiv':''):'Nicht aktiv'}. Die Sperre verdeckt die App nach 30 Sekunden im Hintergrund. Die Daten selbst sind auf dem Gerät nicht verschlüsselt, verschlüsselt wird das Backup.</div><label>${l?'Neue PIN':'PIN (4–8 Ziffern)'}</label><input id="pin1" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><label>PIN wiederholen</label><input id="pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button onclick="pinSave()">PIN speichern</button>${l?(l.bio?`<button class="tg" onclick="bioOff()">Face ID aus</button>`:`<button class="tg" onclick="bioOn()">Face ID aktivieren</button>`)+`<button class="x" onclick="pinOff()">Sperre entfernen</button>`:''}</div>`}
